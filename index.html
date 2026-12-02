@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#070709">
-  <meta name="description" content="旧日回声非官方预览：支持离线字卡与用户自行配置的 API。">
+  <meta name="description" content="旧日回声 K4 公共版：非官方本地聊天前端，支持自定义 API、音乐室和本地数据保存。">
   <title>旧日回声</title>
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https: http://127.0.0.1:* http://localhost:*; font-src data:; media-src blob: data:;">
   <style>
@@ -414,6 +414,9 @@ html[data-theme="light"] .message-actions button.rated img.asset { filter:invert
 .add-menu button {min-height:58px;}
 .add-menu .add-menu-icon {width:40px;height:40px;min-width:40px;display:grid;place-items:center;background:var(--panel);border-radius:50%;}
 .add-menu .add-menu-icon img { width:23px;height:23px;object-fit:contain;filter:invert(1); }
+/* v0.6.8: the inline headphones SVG follows the same dark/light icon color as the other attachment icons. */
+#echoListenEntry .add-menu-icon {color:var(--ink);}
+#echoListenEntry .add-menu-icon svg {display:block;width:23px;height:23px;stroke:currentColor;}
 .composer .file-btn > img.apk-icon { width:24px;height:24px;filter:invert(1); }
 html[data-theme="light"] .account-screen .apk-icon,html[data-theme="light"] .add-menu .add-menu-icon img,html[data-theme="light"] .composer .file-btn > img.apk-icon { filter:none; }
 
@@ -701,8 +704,89 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
 .avatar-custom-preview{height:85px;display:grid;place-items:center;margin-bottom:18px;}
 .avatar-custom-preview .avatar-preview-circle{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;}
 .avatar-custom-preview .avatar-preview-glyph{display:block;width:38px;height:38px;background:#fff;-webkit-mask-image:var(--avatar-image);mask-image:var(--avatar-image);-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;}
+
+/* v0.6.7 — 收藏归属仅在全部音乐、一起听过显示；使用同系矢量心形 */
+#echoMusic .em-track-reactions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:15px}
+#echoMusic .em-track-reaction{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+#echoMusic .em-track-heart{width:12px;height:12px;fill:none;stroke:var(--em-pink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#echoMusic .em-track-ai .em-track-heart{stroke:var(--em-blue)}
+#echoMusic .em-track-separator{opacity:.65}
 </style>
-</head>
+<style id="echo-music-clean-css">
+/* Clean V1: scoped entirely to #echoMusic to protect the historical chat UI. */
+#echoMusic{--em-bg:#202020;--em-ink:#f5f5f5;--em-sub:#a2a2a2;--em-border:#3b3b3b;--em-tile:#303030;--em-pink:#ed579c;--em-blue:#8ebce3;position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));z-index:115;background:var(--em-bg);color:var(--em-ink);border:1px solid var(--em-border);border-radius:20px;padding:16px 16px 13px;box-shadow:0 8px 22px #0002;max-width:730px;margin-inline:auto;box-sizing:border-box;font-family:inherit}
+html[data-theme="light"] #echoMusic,body.light #echoMusic,html.light #echoMusic{--em-bg:#fff;--em-ink:#202020;--em-sub:#757575;--em-border:#e6e6e6;--em-tile:#f1f1f1}
+@media(prefers-color-scheme:light){html:not([data-theme="dark"]) #echoMusic:not(.force-dark){--em-bg:#fff;--em-ink:#202020;--em-sub:#757575;--em-border:#e6e6e6;--em-tile:#f1f1f1}}
+#echoMusic[hidden],#echoMusic [hidden]{display:none!important}
+#echoMusic *{box-sizing:border-box}#echoMusic button{font-family:inherit;cursor:pointer}#echoMusic .em-head{display:flex;align-items:center;gap:9px;min-height:44px}#echoMusic .em-cover{width:44px;height:44px;flex:none;border-radius:10px;object-fit:cover;background:var(--em-tile);display:grid;place-items:center}#echoMusic .em-title{min-width:0;flex:1}#echoMusic .em-title strong{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#echoMusic .em-title small{font-size:12px;color:var(--em-sub);display:block;margin-top:3px}#echoMusic .em-icon{display:grid;place-items:center;border:0;background:transparent;color:var(--em-ink);width:33px;height:36px;min-width:33px;padding:5px;border-radius:9px}#echoMusic .em-icon:active{background:var(--em-tile)}#echoMusic svg{width:23px;height:23px;display:block;flex:none}#echoMusic .em-row{display:flex;align-items:center;justify-content:space-between;gap:3px}#echoMusic .em-heart{width:34px;height:34px}#echoMusic .em-heart svg{width:24px;height:24px}#echoMusic .em-you{color:var(--em-pink)}#echoMusic .em-ai{color:var(--em-blue)}#echoMusic .em-lyrics{height:clamp(210px,35vh,365px);overflow:auto;scrollbar-width:none;scroll-behavior:smooth;mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);margin:12px 0 6px;padding:12px 6px;text-align:center}#echoMusic .em-lyrics::-webkit-scrollbar{display:none}#echoMusic .em-line{font-size:15px;color:var(--em-sub);opacity:.58;line-height:1.5;padding:13px 2px;transition:opacity .2s,color .2s}#echoMusic .em-line.is-current{font-size:19px;opacity:1;color:var(--em-lyric-main,var(--em-ink));font-weight:600}#echoMusic .em-translation{font-size:.82em;margin-top:5px;line-height:1.6}#echoMusic .em-line.is-current .em-translation{color:var(--em-lyric-translation,var(--em-blue))}#echoMusic .em-seek{width:100%;margin:8px 0 6px;accent-color:var(--em-ink);height:14px}#echoMusic .em-time{color:var(--em-sub);font-size:12px;white-space:nowrap;margin-right:auto}#echoMusic .em-controls{display:flex;align-items:center;justify-content:space-between;gap:2px}#echoMusic .em-controls .em-icon{width:33px;min-width:33px}#echoMusic .em-controls .em-icon.is-active{color:var(--em-blue)}#echoMusic .em-menu{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#echoMusic .em-menu button{background:var(--em-tile);border:0;color:var(--em-ink);border-radius:12px;padding:10px 12px;font-size:12px}#echoMusic .em-compact .em-lyrics,#echoMusic .em-compact .em-menu{display:none}#echoMusic .em-pop{position:absolute;right:14px;top:65px;border:1px solid var(--em-border);background:var(--em-bg);box-shadow:0 8px 24px #0004;border-radius:14px;padding:7px;z-index:4;min-width:170px}#echoMusic .em-pop button{display:block;background:none;border:0;color:var(--em-ink);text-align:left;width:100%;padding:12px;border-radius:8px}#echoMusic .em-pop button:active{background:var(--em-tile)}#echoMusic .em-room{position:fixed;inset:8px 8px calc(12px + env(safe-area-inset-bottom));overflow:auto;background:var(--em-bg);border:1px solid var(--em-border);border-radius:22px;padding:19px 17px;z-index:6;box-shadow:0 0 0 100vh #0008}#echoMusic .em-room-top{display:flex;align-items:center;gap:8px;margin-bottom:21px}#echoMusic .em-room-top strong{font-size:22px;flex:1}#echoMusic .em-banner{background:var(--em-tile);padding:19px 15px;border-radius:16px;margin-bottom:18px}#echoMusic .em-banner strong{font-size:18px}#echoMusic .em-muted{font-size:12px;color:var(--em-sub);margin-top:5px}#echoMusic .em-category{display:flex;align-items:center;gap:14px;width:100%;border:0;background:transparent;color:var(--em-ink);padding:14px 7px;text-align:left}#echoMusic .em-category .em-cat-icon{width:43px;height:43px;border-radius:12px;background:var(--em-tile);display:grid;place-items:center}#echoMusic .em-category .em-cat-icon svg{width:21px;height:21px}#echoMusic .em-category .em-label{flex:1}#echoMusic .em-category .em-label strong{font-size:16px}#echoMusic .em-category.active{background:var(--em-tile);border-radius:14px}#echoMusic .em-results{margin-top:16px;border-top:1px solid var(--em-border);padding-top:14px}#echoMusic .em-track{display:flex;align-items:center;gap:10px;padding:11px 3px;border-bottom:1px solid var(--em-border)}#echoMusic .em-track .em-track-text{flex:1;min-width:0}#echoMusic .em-track .em-track-text strong{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#echoMusic .em-track button{border:0;color:var(--em-ink);background:transparent;padding:8px}#echoMusic .em-editor{position:fixed;inset:8% 10px auto;max-width:730px;margin:auto;background:var(--em-bg);color:var(--em-ink);border:1px solid var(--em-border);padding:18px;border-radius:18px;z-index:8;box-shadow:0 0 0 100vh #0009}#echoMusic .em-editor textarea{width:100%;height:190px;resize:vertical;border:1px solid var(--em-border);background:var(--em-tile);color:var(--em-ink);border-radius:10px;padding:12px;font:13px/1.6 inherit}#echoMusic .em-editor button{background:var(--em-tile);color:var(--em-ink);border:none;border-radius:9px;padding:10px 13px;margin-right:6px;margin-top:8px}#echoMusic .em-tip{font-size:11px;color:var(--em-sub);line-height:1.5;margin:8px 0}#echoMusic .em-toast{font-size:11px;color:var(--em-blue);padding:3px 0;height:18px;text-align:center}#echoMusic .em-status{font-size:11px;color:var(--em-sub);text-align:center;min-height:14px}#echoMusic .em-line:focus{outline:1px solid var(--em-blue);border-radius:8px}
+
+/* v0.6.3: control scale, ephemeral mode toast and guided lyric timing. All styles scoped to music. */
+#echoMusic .em-controls{gap:1px;min-height:40px;}
+#echoMusic .em-controls .em-icon{width:36px;min-width:36px;height:42px;padding:9px;}
+#echoMusic .em-controls .em-icon svg{width:20px;height:20px;}
+#echoMusic .em-controls #emPlay svg{width:23px;height:23px;}
+#echoMusic .em-controls .em-heart svg{width:21px;height:21px;}
+#echoMusic .em-controls .em-time{font-size:11px;margin-right:auto;}
+#echoMusic .em-toast{position:absolute;left:50%;bottom:85px;transform:translate(-50%,8px);height:auto;max-width:85%;width:max-content;padding:9px 14px;border-radius:999px;background:color-mix(in srgb,var(--em-tile) 95%,black);color:var(--em-ink);border:1px solid var(--em-border);box-shadow:0 5px 22px #0004;font-size:12px;letter-spacing:.02em;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+#echoMusic .em-toast.show{opacity:1;transform:translate(-50%,0)}
+#echoMusic .em-sync-editor{top:max(7vh,20px);max-height:86vh;overflow-y:auto;}
+#echoMusic .em-sync-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+#echoMusic .em-sync-top strong{font-size:18px;}
+#echoMusic .em-sync-top .em-sync-close{margin:0;background:transparent;font-size:25px;width:38px;height:38px;padding:4px;}
+#echoMusic .em-sync-count{text-align:center;color:var(--em-blue);font-size:13px;margin:18px 0 10px;}
+#echoMusic .em-sync-lyric{min-height:115px;border-radius:14px;background:var(--em-tile);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:17px 12px;gap:10px;}
+#echoMusic .em-sync-lyric strong{font-size:17px;line-height:1.5;}
+#echoMusic #emSyncTranslation{font-size:14px;line-height:1.5;color:var(--em-blue);}
+#echoMusic .em-sync-clock{text-align:center;font-size:27px;font-variant-numeric:tabular-nums;margin:15px 0 5px;}
+#echoMusic .em-sync-actions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+#echoMusic .em-sync-actions button{flex:1;min-width:92px;margin:3px 0;}
+#echoMusic .em-sync-actions .em-primary{background:var(--em-ink);color:var(--em-bg);font-weight:600;}
+#echoMusic .em-sync-progress{text-align:center;color:var(--em-sub);font-size:12px;margin:12px 0;}
+#echoMusic .em-sync-foot{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--em-border);padding-top:8px;}
+#echoMusic .em-sync-foot button{margin-right:0;flex:1;}
+@media(max-width:400px){#echoMusic{padding-left:10px;padding-right:10px}#echoMusic .em-controls .em-icon{width:34px;min-width:34px;padding:8px}#echoMusic .em-controls .em-time{font-size:10px}}
+
+/* v0.6.3: Repeat highlighting exists ONLY in the alignment wizard. */
+#echoMusic .em-sync-repeat{display:flex;flex-direction:column;align-items:center;gap:7px;margin:1px 0 8px;min-height:0;}
+#echoMusic .em-sync-repeat[hidden]{display:none!important;}
+#echoMusic .em-sync-repeat-label{font-size:12px;font-weight:600;letter-spacing:.01em;}
+#echoMusic .em-sync-repeat-swatches{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;}
+#echoMusic .em-sync-repeat-swatch{width:10px;height:10px;border-radius:50%;opacity:.62;border:1px solid #8885;}
+#echoMusic .em-sync-repeat-swatch.is-active{width:15px;height:15px;opacity:1;outline:1px solid currentColor;outline-offset:3px;}
+#echoMusic .em-sync-lyric.has-repeat{border:1px solid var(--em-repeat);}
+#echoMusic .em-sync-lyric.has-repeat strong,#echoMusic .em-sync-lyric.has-repeat #emSyncTranslation{color:var(--em-repeat);}
+
+/* v0.6.4 · lyric highlight palette. Alignment wizard colors remain independent. */
+#echoMusic .em-highlight-panel{max-height:min(75vh,500px);overflow:auto;}
+#echoMusic .em-highlight-panel .em-highlight-heading{font-size:18px;font-weight:600;margin:0 0 8px;}
+#echoMusic .em-color-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;margin:14px 0 18px;}
+#echoMusic .em-color-choice{display:flex;flex-direction:column;align-items:center;gap:7px;background:transparent;border:0;color:var(--em-ink);padding:6px 2px;font-size:11px;min-width:0;white-space:nowrap;}
+#echoMusic .em-color-dot{display:block;width:34px;height:34px;border-radius:50%;background:var(--swatch);border:2px solid #ffffff33;}
+#echoMusic .em-color-choice[aria-pressed="true"] .em-color-dot{outline:2px solid var(--em-ink);outline-offset:3px;}
+#echoMusic .em-color-choice[aria-pressed="true"]{font-weight:600;}
+#echoMusic .em-highlight-sample{border-radius:12px;background:var(--em-tile);padding:15px;text-align:center;display:grid;gap:7px;}
+#echoMusic .em-highlight-sample strong{color:var(--em-lyric-main,var(--em-ink));font-size:15px;}
+#echoMusic .em-highlight-sample span{color:var(--em-lyric-translation,var(--em-blue));font-size:13px;}
+#echoMusic .em-highlight-panel .em-highlight-close{width:100%;margin-top:10px;margin-right:0;}
+#echoMusic .em-highlight-apply{display:block;width:100%;margin-top:15px;border:0;background:var(--em-ink);color:var(--em-bg);border-radius:11px;padding:13px 10px;font-size:15px;font-weight:600;cursor:pointer;}
+#echoMusic .em-highlight-apply:disabled{opacity:.5;cursor:not-allowed;}
+#echoMusic .em-highlight-status{margin:8px 2px 0;text-align:center;min-height:20px;}
+
+/* v0.6.6: draggable music window and independent miniature player. */
+#echoMusic.em-floating{margin:0;right:auto;bottom:auto;width:min(730px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
+#echoMusic .em-mini-bar{display:flex;align-items:center;gap:10px;min-height:43px}
+#echoMusic .em-mini-cover{width:38px;height:38px;flex:none;object-fit:cover;border-radius:9px;background:var(--em-tile)}
+#echoMusic .em-mini-title{flex:1;min-width:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#echoMusic .em-mini-title strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+#echoMusic .em-mini-title small{font-size:11px;color:var(--em-sub)}
+#echoMusic .em-head .em-title,#echoMusic .em-head .em-cover{touch-action:none;cursor:grab}
+#echoMusic.em-mini{width:min(340px,calc(100vw - 24px));max-width:calc(100vw - 24px);padding:9px 11px;border-radius:17px}
+#echoMusic.em-mini>.em-head,#echoMusic.em-mini>#emBody,#echoMusic.em-mini>#emPop{display:none!important}
+#echoMusic.em-mini>#emMiniBar{display:flex!important}
+#echoMusic:not(.em-mini)>#emMiniBar{display:none!important}
+#echoMusic.em-mini .em-mini-bar>.em-icon{width:34px;min-width:34px;height:35px}
+#echoMusic.em-mini .em-mini-bar>.em-icon svg{width:21px;height:21px}
+</style></head>
 <body>
 <!-- Independent non-official preview. No API credentials or exported chat history are included. -->
 <div class="app">
@@ -721,6 +805,7 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
   <footer class="bottom">
     <div class="photo-queue" id="photoQueue" hidden aria-label="待发送照片"></div>
     <div class="add-menu" id="addMenu" hidden>
+      <button id="echoListenEntry" type="button"><span class="add-menu-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/></svg></span>一起听歌</button>
       <button id="chooseCamera"><span class="add-menu-icon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPSJNMTIgNGEzIDMgMCAwIDAgLTIuNiAxLjUgMSAxIDAgMCAxIC0wLjg2NSAwLjVINWExIDEgMCAwIDAgLTEgMXYxMWExIDEgMCAwIDAgMSAxaDE0YTEgMSAwIDAgMCAxIC0xVjdhMSAxIDAgMCAwIC0xIC0xaC0zLjUzNWExIDEgMCAwIDEgLTAuODY2IC0wLjVBMi45OTggMi45OTggMCAwIDAgMTIgNFpNOCA0YTQuOTkzIDQuOTkzIDAgMCAxIDQgLTIgNC45OSA0Ljk5IDAgMCAxIDQgMmgzYTMgMyAwIDAgMSAzIDN2MTFhMyAzIDAgMCAxIC0zIDNINWEzIDMgMCAwIDEgLTMgLTNWN2EzIDMgMCAwIDEgMyAtM2gzWm00IDZhMiAyIDAgMSAwIDAgNCAyIDIgMCAwIDAgMCAtNFptLTQgMmE0IDQgMCAxIDEgOCAwIDQgNCAwIDAgMSAtOCAwWiIgZmlsbD0iIzAwMDAwMCIgZmlsbC1ydWxlPSJldmVub2RkIi8+PC9zdmc+" alt="" aria-hidden="true"></span>拍照</button>
       <button id="choosePhoto"><span class="add-menu-icon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPSJNMTIuMTgsMTEuODE4QzEyLjI5NSwxMi42MzggMTEuNzIzLDEzLjM5NyAxMC45MDMsMTMuNTEyQzEwLjA4MywxMy42MjcgOS4zMjQsMTMuMDU2IDkuMjA5LDEyLjIzNUM5LjA5NCwxMS40MTUgOS42NjUsMTAuNjU3IDEwLjQ4NSwxMC41NDFDMTEuMzA2LDEwLjQyNiAxMi4wNjQsMTAuOTk4IDEyLjE4LDExLjgxOFoiIGZpbGw9IiMwMDAwMDAiLz48cGF0aCBkPSJNMTQuMjc5LDEuNzA3TDE3LjczNiwyLjEzMkMxOC41MzUsMi4yMyAxOS4xOTQsMi4zMTEgMTkuNzI2LDIuNDIxQzIwLjI3OCwyLjUzNSAyMC43NzksMi42OTYgMjEuMjMxLDNDMjEuOTMxLDMuNDczIDIyLjQ2NCw0LjE1NCAyMi43NTMsNC45NDhDMjIuOTM5LDUuNDYgMjIuOTc0LDUuOTg1IDIyLjk1MSw2LjU0OEMyMi45MjksNy4wOTEgMjIuODQ4LDcuNzUgMjIuNzUsOC41NDlMMjIuMzI2LDEyLjAwNkMyMi4yMjgsMTIuODA1IDIyLjE0NiwxMy40NjQgMjIuMDM3LDEzLjk5NkMyMS45MjMsMTQuNTQ5IDIxLjc2MiwxNS4wNDkgMjEuNDU3LDE1LjUwMUMyMC45ODUsMTYuMjAxIDIwLjMwMywxNi43MzQgMTkuNTA5LDE3LjAyM0MxOS40MjgsMTcuMDUyIDE5LjM0NSwxNy4wNzkgMTkuMjYyLDE3LjEwMUMxOC43MjksMTcuMjQ2IDE4LjE4LDE2LjkzMSAxOC4wMzUsMTYuMzk4QzE3Ljg5LDE1Ljg2NSAxOC4yMDUsMTUuMzE2IDE4LjczOCwxNS4xNzFDMTguNzY5LDE1LjE2MyAxOC43OTcsMTUuMTU0IDE4LjgyNSwxNS4xNDRDMTkuMjIyLDE0Ljk5OSAxOS41NjMsMTQuNzMzIDE5Ljc5OSwxNC4zODJDMTkuODk3LDE0LjIzNyAxOS45ODksMTQuMDIyIDIwLjA3OCwxMy41OTJDMjAuMTY5LDEzLjE0OSAyMC4yNDEsMTIuNTcxIDIwLjM0NiwxMS43MjFMMjAuNzYsOC4zNDdDMjAuODY0LDcuNDk2IDIwLjkzNCw2LjkxOCAyMC45NTMsNi40NjdDMjAuOTcxLDYuMDI4IDIwLjkzNCw1Ljc5NyAyMC44NzQsNS42MzJDMjAuNzI5LDUuMjM1IDIwLjQ2Myw0Ljg5NCAyMC4xMTIsNC42NThDMTkuOTY3LDQuNTYgMTkuNzUyLDQuNDY4IDE5LjMyMiw0LjM3OUMxOC44NzksNC4yODggMTguMzAyLDQuMjE2IDE3LjQ1MSw0LjExMkwxNC4wNzcsMy42OThDMTMuMjI2LDMuNTkzIDEyLjY0OCwzLjUyMyAxMi4xOTcsMy41MDVDMTEuNzU4LDMuNDg3IDExLjUyNywzLjUyNCAxMS4zNjIsMy41ODRDMTAuOTY1LDMuNzI4IDEwLjYyNCwzLjk5NSAxMC4zODgsNC4zNDVDMTAuMzIxLDQuNDQ0IDEwLjI1Nyw0LjU3NiAxMC4xOTYsNC43ODRDMTAuMDM5LDUuMzE0IDkuNDgyLDUuNjE2IDguOTUzLDUuNDU5QzguNDIzLDUuMzAyIDguMTIxLDQuNzQ1IDguMjc4LDQuMjE2QzguMzgzLDMuODYyIDguNTIzLDMuNTMzIDguNzMsMy4yMjZDOS4yMDMsMi41MjYgOS44ODQsMS45OTMgMTAuNjc4LDEuNzA0QzExLjE5LDEuNTE4IDExLjcxNSwxLjQ4MyAxMi4yNzgsMS41MDZDMTIuODIxLDEuNTI4IDEzLjQ4LDEuNjA5IDE0LjI3OSwxLjcwN1pNMTEuNzYsOC44QzExLjMwOSw4LjgxOSAxMC43MzEsOC44ODkgOS44ODEsOC45OTNMNi41MDYsOS40MDhDNS42NTYsOS41MTIgNS4wNzgsOS41ODQgNC42MzYsOS42NzVDNC4yMDUsOS43NjQgMy45OSw5Ljg1NiAzLjg0NSw5Ljk1NEMzLjQ5NSwxMC4xOSAzLjIyOCwxMC41MzEgMy4wODQsMTAuOTI4QzMuMDI0LDExLjA5MyAyLjk4NywxMS4zMjMgMy4wMDUsMTEuNzYzQzMuMDIzLDEyLjIxNCAzLjA5MywxMi43OTIgMy4xOTgsMTMuNjQyTDMuNDc1LDE1LjkwM0MzLjY4NCwxNS42NzYgMy44NzcsMTUuNDc1IDQuMDU5LDE1LjNDNC40NSwxNC45MjYgNC44NSwxNC42MTYgNS4zMzUsMTQuNDE4QzYuMDksMTQuMTA5IDYuOTIyLDE0LjAzOSA3LjcxOSwxNC4yMTZDOC4yMzEsMTQuMzMgOC42NzYsMTQuNTY4IDkuMTI0LDE0Ljg3MkM5LjU1NSwxNS4xNjMgMTAuMDUsMTUuNTYgMTAuNjQ5LDE2LjAzOUwxNC4zMTQsMTguOTcxQzE0LjQ1NSwxOC43OTggMTQuNTY2LDE4LjYwMyAxNC42NDQsMTguMzkxQzE0LjcwNCwxOC4yMjYgMTQuNzQxLDE3Ljk5NSAxNC43MjMsMTcuNTU2QzE0LjcwNSwxNy4xMDUgMTQuNjM0LDE2LjUyNyAxNC41MywxNS42NzZMMTQuMTE2LDEyLjMwMkMxNC4wMTEsMTEuNDUyIDEzLjkzOSwxMC44NzQgMTMuODQ4LDEwLjQzMkMxMy43NTksMTAuMDAxIDEzLjY2Nyw5Ljc4NiAxMy41NjksOS42NDFDMTMuMzMzLDkuMjkgMTIuOTkyLDkuMDI0IDEyLjU5NSw4Ljg4QzEyLjQzLDguODIgMTIuMiw4Ljc4MiAxMS43Niw4LjhaTTEyLjE0MywxOS43OTVMOS40MzEsMTcuNjI2QzguNzkzLDE3LjExNSA4LjM2LDE2Ljc3IDguMDAzLDE2LjUyOEM3LjY1NywxNi4yOTMgNy40NSwxNi4yMDYgNy4yODMsMTYuMTY5QzYuODg1LDE2LjA4IDYuNDY5LDE2LjExNSA2LjA5MiwxNi4yNjlDNS45MzQsMTYuMzM0IDUuNzQ1LDE2LjQ1NSA1LjQ0MywxNi43NDVDNS4xMzEsMTcuMDQzIDQuNzYyLDE3LjQ1NiA0LjIxOSwxOC4wNjZMMy44MTMsMTguNTIzQzMuODM0LDE4LjY1NCAzLjg1NiwxOC43NzUgMy44NzksMTguODg3QzMuOTY4LDE5LjMxOCA0LjA2LDE5LjUzMyA0LjE1OCwxOS42NzhDNC4zOTQsMjAuMDI4IDQuNzM1LDIwLjI5NSA1LjEzMiwyMC40MzlDNS4yOTcsMjAuNDk5IDUuNTI4LDIwLjUzNiA1Ljk2NywyMC41MThDNi40MTgsMjAuNSA2Ljk5NiwyMC40MyA3Ljg0NywyMC4zMjZMMTEuMjIxLDE5LjkxMUMxMS41NzIsMTkuODY4IDExLjg3NiwxOS44MzEgMTIuMTQzLDE5Ljc5NVpNMTEuNjc5LDYuODAyQzEyLjI0Miw2Ljc3OSAxMi43NjcsNi44MTQgMTMuMjc5LDdDMTQuMDczLDcuMjg5IDE0Ljc1NSw3LjgyMiAxNS4yMjcsOC41MjJDMTUuNTMyLDguOTc0IDE1LjY5Myw5LjQ3NSAxNS44MDcsMTAuMDI3QzE1LjkxNywxMC41NTkgMTUuOTk4LDExLjIxOCAxNi4wOTYsMTIuMDE3TDE2LjUyLDE1LjQ3NEMxNi42MTgsMTYuMjczIDE2LjY5OSwxNi45MzIgMTYuNzIxLDE3LjQ3NUMxNi43NDQsMTguMDM4IDE2LjcwOSwxOC41NjMgMTYuNTIzLDE5LjA3NUMxNi4yMzQsMTkuODY5IDE1LjcwMSwyMC41NTEgMTUuMDAxLDIxLjAyM0MxNC41NDksMjEuMzI3IDE0LjA0OSwyMS40ODggMTMuNDk2LDIxLjYwMkMxMi45NjQsMjEuNzEyIDEyLjMwNSwyMS43OTMgMTEuNTA2LDIxLjg5MUw4LjA0OSwyMi4zMTZDNy4yNSwyMi40MTQgNi41OTEsMjIuNDk1IDYuMDQ4LDIyLjUxN0M1LjQ4NSwyMi41NCA0Ljk2LDIyLjUwNSA0LjQ0OCwyMi4zMTlDMy42NTQsMjIuMDMgMi45NzMsMjEuNDk3IDIuNSwyMC43OTdDMi4xOTYsMjAuMzQ1IDIuMDM1LDE5Ljg0NCAxLjkyMSwxOS4yOTJDMS44MTEsMTguNzYgMS43MywxOC4xMDEgMS42MzIsMTcuMzAyTDEuMjA3LDEzLjg0NUMxLjEwOSwxMy4wNDYgMS4wMjgsMTIuMzg3IDEuMDA2LDExLjg0NEMwLjk4MywxMS4yODEgMS4wMTgsMTAuNzU2IDEuMjA0LDEwLjI0NEMxLjQ5Myw5LjQ1IDIuMDI2LDguNzY4IDIuNzI2LDguMjk2QzMuMTc4LDcuOTkxIDMuNjc5LDcuODMgNC4yMzEsNy43MTZDNC43NjMsNy42MDcgNS40MjIsNy41MjYgNi4yMjEsNy40MjhMOS42NzgsNy4wMDNDMTAuNDc3LDYuOTA1IDExLjEzNiw2LjgyNCAxMS42NzksNi44MDJaIiBmaWxsPSIjMDAwMDAwIi8+PC9zdmc+" alt="" aria-hidden="true"></span>照片 · 从相册选择</button>
       <button id="chooseTextFile"><span class="add-menu-icon"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0Ij48cGF0aCBkPSJNNCA1YTMgMyAwIDAgMSAzIC0zaDcuMTcyYTMgMyAwIDAgMSAyLjEyIDAuODc5bDIuODMgMi44MjhBMyAzIDAgMCAxIDIwIDcuODI4VjE5YTMgMyAwIDAgMSAtMyAzSDdhMyAzIDAgMCAxIC0zIC0zVjVabTMgLTFhMSAxIDAgMCAwIC0xIDF2MTRhMSAxIDAgMCAwIDEgMWgxMGExIDEgMCAwIDAgMSAtMVY3LjgyOGExIDEgMCAwIDAgLTAuMjkzIC0wLjcwN0wxNC44OCA0LjI5M0ExIDEgMCAwIDAgMTQuMTcyIDRIN1ptMSA2YTEgMSAwIDAgMSAxIC0xaDZhMSAxIDAgMSAxIDAgMkg5YTEgMSAwIDAgMSAtMSAtMVptMCA0YTEgMSAwIDAgMSAxIC0xaDRhMSAxIDAgMSAxIDAgMkg5YTEgMSAwIDAgMSAtMSAtMVoiIGZpbGw9IiMwMDAwMDAiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPjwvc3ZnPg==" alt="" aria-hidden="true"></span>文件 · TXT / Markdown</button>
@@ -993,7 +1078,7 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
   'use strict';
   const STORAGE = 'oldecho.k4.preview.v1'; // 沿用旧聊天存储键
   const CARD_STORAGE = 'oldecho.k4.preview.cards.v1'; // 字卡独立存储，旧聊天不受影响
-  const VERSION = 'K4 Preview 0.5 API Models';
+  const VERSION = 'K4 Public 1.0 (based on Music Room v0.6.9)';
   const API_ENDPOINTS={
     openai:'https://api.openai.com/v1/chat/completions',
     openrouter:'https://openrouter.ai/api/v1/chat/completions',
@@ -1014,6 +1099,8 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
     if(!model.trim())throw Error('请先填写供应商的真实模型 ID');
     const apiMessages=[];
     if(instructions)apiMessages.push({role:'system',content:instructions});
+    const musicContext=window.__echoMusicContext?.();
+    if(musicContext)apiMessages.push({role:'system',content:musicContext});
     for(const msg of messages){
       if(!['user','assistant'].includes(msg.role))continue;
       const imgs=msg.role==='user'&&Array.isArray(msg.images)?msg.images:[];
@@ -1473,6 +1560,68 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
     if((m=t.match(/^本地(.*)$/)) && m[1]==='回复')return 'Offline reply';
     return text;
   }
+  // v0.6.9: music room follows the existing site-wide language preference.
+  const MUSIC_EN = {
+    '一起听歌':'Listen together','音乐室':'Music Room','播放中':'Playing','已暂停':'Paused',
+    '尚未导入音乐':'No music imported','尚未导入歌词':'No lyrics imported',
+    '打开音乐室':'Open Music Room','展开播放器':'Expand player','最小化播放器':'Minimize player',
+    '按住拖动播放器':'Hold to drag player','播放或暂停':'Play or pause',
+    '歌曲封面':'Album art','封面':'Cover','同步歌词':'Synced lyrics','播放进度':'Playback progress',
+    '更多':'More','更多操作':'More options','关闭播放器':'Close player',
+    '展开或折叠歌词':'Expand or collapse lyrics','顺序播放':'Play in order','单曲循环':'Repeat one',
+    '随机播放':'Shuffle','切换播放模式':'Change playback mode','上一首':'Previous track',
+    '下一首':'Next track','播放暂停':'Play / pause','我的喜欢':'My Favorites',
+    '小机的喜欢':'AI Favorites','小机喜欢':'AI likes','小机不喜欢':'AI dislikes',
+    '小机的评价（由聊天 API 触发）':'AI rating (from chat API)',
+    '导入音乐':'Import music','导入 / 编辑歌词':'Import / Edit lyrics','添加封面':'Add cover',
+    '歌词逐句对轴（向导）':'Sync lyrics line by line','歌词高亮颜色':'Lyric highlight color',
+    '我们的音乐时光':'Our Music Moments','每一首歌，都可以留下共同听过的回忆。':'Each song can hold a memory we shared.',
+    '全部音乐':'All Music','已导入的本地歌曲':'Imported local songs','自己的音乐收藏':'Your music collection',
+    '属于小机的私人歌单':'AI’s personal playlist','一起听过':'Listened Together',
+    '共同播放历史':'Shared listening history','播放':'Play','暂停':'Pause','这里还没有歌曲':'No songs here yet',
+    '删除歌曲':'Delete song','删除这首歌及其歌词、封面吗？':'Delete this song, including lyrics and cover?',
+    '歌词逐句对轴':'Line-by-line Lyric Sync','关闭对轴':'Close lyric sync',
+    '播放歌曲':'Play song','暂停歌曲':'Pause song','退回上一句':'Previous line',
+    '标记此句':'Mark this line','标记完成后点击保存':'Save when marking is complete',
+    '取消':'Cancel','完成并保存时间戳':'Finish and save timestamps',
+    '全部歌词已完成':'All lyrics marked','可以保存时间戳了':'Timestamps are ready to save',
+    '导入 / 编辑歌词':'Import / Edit lyrics','选择 LRC / TXT':'Choose LRC / TXT',
+    '保存歌词':'Save lyrics','完成':'Done','选择歌词颜色':'Choose lyric color',
+    '原版':'Original','樱粉':'Cherry pink','湖蓝':'Lake blue','薄荷':'Mint',
+    '薰衣草':'Lavender','蜜桃':'Peach','暖金':'Warm gold','纯白':'White',
+    '一键同步整首歌':'Apply to entire song',
+    '选择颜色可即时预览；点击「一键同步整首歌」，为当前歌曲的所有歌词保存同一高亮色。其他歌曲不受影响，逐句对轴的重复辨色也不变。':'Choose a color to preview instantly. Tap Apply to entire song to save it for this track. Other tracks and sync colors will stay unchanged.',
+    '选好颜色后，点击按钮保存到当前歌曲。':'Choose a color, then tap the button to save it for this track.',
+    '选好颜色后，点击按钮同步整首歌。':'Choose a color, then apply it to the entire song.',
+    '请先选择一首歌曲。':'Choose a song first.',
+    '播放歌曲，听到当前这句的第一个字时点「标记此句」。英文和中文共用一个时间戳；只有连续相同的歌词会逐句换色。标记后请等到下一句真正唱起再点击。颜色仅用于对轴，保存后歌词仍统一高亮。可以暂停、倒回重听，完成后一次保存。':'Play the song and tap Mark this line when it begins. English and Chinese share one timestamp. Only consecutive repeated lines change colors during syncing. Wait until the next line starts before marking again. You can pause or replay, then save all timestamps at once.',
+    '可粘贴双语 LRC（相同时间戳两行），或逐行英文＋中文。无时间戳的歌词需要手动对轴才能随音乐高亮。':'Paste bilingual LRC (two lines with matching timestamps), or alternate English and Chinese lines. Untimed lyrics need manual syncing.',
+    '请先导入歌曲':'Import a song first','请先导入歌词':'Import lyrics first',
+    '还有歌词没有标记时间':'Some lyrics still need timestamps',
+    '时间早于上一句，请退回修正':'Timestamp is earlier than the previous line. Go back to correct it.',
+    '时间戳已保存 · 双语同步就绪':'Timestamps saved · Bilingual sync is ready',
+    '歌词已保存并同步':'Lyrics saved and synced','歌词已保存，请通过更多菜单逐句对轴':'Lyrics saved. Use More to sync them line by line.',
+    '蓝色爱心由小机聊天评价触发':'The blue heart is controlled by AI chat ratings',
+    '音频无法播放':'Unable to play audio','播放失败':'Playback failed',
+    '播放失败，请检查音频文件':'Playback failed. Check the audio file.',
+    '浏览器不支持音乐库持久化，请使用 localhost 测试':'Music storage is unavailable in this browser. Try localhost.',
+    '请先导入并选择一首歌曲。':'Import and select a song first.',
+    '保存失败：浏览器存储不可用，请检查存储权限。':'Save failed: browser storage is unavailable. Check permissions.',
+    '关闭':'Close','返回':'Back'
+  };
+  function musicTranslate(value){
+    const t=String(value??'').trim();
+    if(Object.prototype.hasOwnProperty.call(MUSIC_EN,t))return String(value).replace(t,MUSIC_EN[t]);
+    let m;
+    if((m=t.match(/^第 (\d+) \/ (\d+) 句$/)))return `Line ${m[1]} / ${m[2]}`;
+    if((m=t.match(/^全部 (\d+) 句已标记$/)))return `All ${m[1]} lines marked`;
+    if((m=t.match(/^已标记 (\d+) \/ (\d+) 句 · 允许退回修改$/)))return `${m[1]} / ${m[2]} lines marked · You can go back and edit`;
+    if((m=t.match(/^已预览：(.+)。点击下方按钮同步整首歌。$/)))return `Previewing: ${MUSIC_EN[m[1]]||m[1]}. Apply to the full song below.`;
+    if((m=t.match(/^已同步到整首歌：(.+) · 自动保存成功$/)))return `Applied to entire song: ${MUSIC_EN[m[1]]||m[1]} · Saved`;
+    return null;
+  }
+  Object.assign(UI_EN,MUSIC_EN);
+  window.__echoMusicTranslation=(value)=>musicTranslate(value)??enText(value);
   function tx(value){return interfaceLang==='en'?enText(value):String(value??'');}
   function uiPrompt(message,initial){return window.prompt(tx(message),initial===undefined?undefined:tx(initial));}
   function uiConfirm(message){return window.confirm(tx(message));}
@@ -1525,6 +1674,7 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
     try{localStorage.setItem(LANGUAGE_STORAGE,interfaceLang);}catch(e){}
     renderAll();renderModels();renderCardList();renderPalette();
     localizeUI();
+    window.__echoMusicRefresh?.();
     syncAppearancePickers();
   }
 
@@ -1747,31 +1897,7 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
     return normalize({prefs:{...defaultPrefs},chats:[demoChat],active:demoChat.id,projects:INITIAL_PROJECTS.map(p=>({...p}))});
   }
   let store=load();
-  // v2.12.5: upgrade only the existing seeded demonstration chat, once.
-  // No other chats/projects, cards, palette, or API preferences are touched.
-  // The one-time marker allows later edits/additions in this chat to persist.
-  const OPENING_SCENE_MIGRATION='oldecho.k4.preview.migration.openingScene.v2.12.5';
-  function updateOpeningSceneOnce(){
-    try{
-      if(localStorage.getItem(OPENING_SCENE_MIGRATION)==='done')return;
-      const scene=store.chats.find(c=>c.id==='opening-scene');
-      if(!scene){localStorage.setItem(OPENING_SCENE_MIGRATION,'done');return;}
-      const previous=scene.messages;
-      const replacement=demoChat.messages.map((message,index)=>({
-        ...message,
-        id:previous[index]?.role===message.role && previous[index]?.id ? previous[index].id : message.id
-      }));
-      scene.messages=replacement;
-      try{
-        localStorage.setItem(STORAGE,JSON.stringify(store));
-        localStorage.setItem(OPENING_SCENE_MIGRATION,'done');
-      }catch(e){
-        scene.messages=previous;
-        console.warn('演示窗口更新保存失败；原始聊天未被修改',e);
-      }
-    }catch(e){console.warn('演示窗口迁移未完成',e);}
-  }
-  /* static preview: initial chat migration disabled */
+  /* Public build: legacy demo-chat rewrite intentionally omitted; preserve any existing conversations. */
   function loadCards(){
     try {
       const raw=localStorage.getItem(CARD_STORAGE);
@@ -2786,5 +2912,256 @@ html[data-theme="light"] .message-context-menu button:active, html[data-theme="l
 </script>
 
 
-</body>
+<div id="echoMusic" hidden aria-label="一起听歌">
+<div id="emMiniBar" class="em-mini-bar" hidden><img id="emMiniCover" class="em-mini-cover" alt="封面"><div class="em-mini-title" id="emMiniDrag" title="按住拖动播放器"><strong id="emMiniTitle">音乐室</strong><small id="emMiniStatus">已暂停</small></div><button id="emMiniPlay" class="em-icon" title="播放或暂停" aria-label="播放或暂停"></button><button id="emMiniExpand" class="em-icon" title="展开播放器" aria-label="展开播放器"></button></div>
+<div class="em-head"><img id="emCover" class="em-cover" alt="歌曲封面"><div class="em-title"><strong id="emTitle">尚未导入音乐</strong><small id="emState">已暂停</small></div><button id="emRoomBtn" class="em-icon" title="音乐室" aria-label="打开音乐室"></button><button id="emMore" class="em-icon" title="更多" aria-label="更多操作"></button><button id="emMinimize" class="em-icon" title="最小化播放器" aria-label="最小化播放器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button id="emFold" class="em-icon" title="展开或折叠歌词" aria-label="展开或折叠歌词"></button><button id="emClose" class="em-icon" title="关闭播放器" aria-label="关闭播放器"></button></div>
+<div id="emBody"><div id="emLyrics" class="em-lyrics" aria-label="同步歌词"></div><input id="emSeek" type="range" class="em-seek" min="0" max="1000" value="0" aria-label="播放进度"><div class="em-controls"><span id="emTime" class="em-time">0:00 / 0:00</span><button id="emMode" class="em-icon" title="顺序播放" aria-label="切换播放模式"></button><button id="emPrev" class="em-icon" title="上一首"></button><button id="emPlay" class="em-icon" title="播放暂停"></button><button id="emNext" class="em-icon" title="下一首"></button><button id="emUserHeart" class="em-icon em-heart em-you" title="我的喜欢"></button><button id="emAiHeart" class="em-icon em-heart em-ai" title="小机的评价（由聊天 API 触发）"></button></div><div id="emToast" class="em-toast" role="status" aria-live="polite" hidden></div></div>
+<div id="emPop" class="em-pop" hidden><button data-em-action="audio">导入音乐</button><button data-em-action="lyrics">导入 / 编辑歌词</button><button data-em-action="art">添加封面</button><button data-em-action="sync">歌词逐句对轴（向导）</button><button data-em-action="highlight">歌词高亮颜色</button><button data-em-action="room">打开音乐室</button></div>
+<div id="emRoom" class="em-room" hidden><div class="em-room-top"><button id="emRoomBack" class="em-icon" aria-label="返回"></button><strong>音乐室</strong><button id="emRoomAdd" class="em-icon" aria-label="导入音乐"></button></div><div class="em-banner"><strong>我们的音乐时光</strong><div class="em-muted">每一首歌，都可以留下共同听过的回忆。</div></div><div id="emCategories"></div><div class="em-results"><strong id="emResultsTitle">全部音乐</strong><div id="emResults"></div></div></div>
+<section id="emHighlightPanel" class="em-editor em-highlight-panel" hidden role="dialog" aria-modal="true" aria-label="歌词高亮颜色">
+  <h3 class="em-highlight-heading">歌词高亮颜色</h3>
+  <p class="em-tip">选择颜色可即时预览；点击「一键同步整首歌」，为当前歌曲的所有歌词保存同一高亮色。其他歌曲不受影响，逐句对轴的重复辨色也不变。</p>
+  <div id="emColorGrid" class="em-color-grid" role="group" aria-label="选择歌词颜色"></div>
+  <div class="em-highlight-sample"><strong>Whatever happens, don't let go of my hand</strong><span>不论发生什么，不要放开我的手</span></div>
+  <button type="button" id="emApplySongHighlight" class="em-highlight-apply">一键同步整首歌</button>
+  <p id="emHighlightStatus" class="em-tip em-highlight-status" role="status" aria-live="polite">选好颜色后，点击按钮保存到当前歌曲。</p>
+  <button type="button" id="emHighlightClose" class="em-highlight-close">完成</button>
+</section>
+<section id="emSync" class="em-editor em-sync-editor" hidden role="dialog" aria-modal="true" aria-label="歌词逐句对轴">
+  <div class="em-sync-top"><strong>歌词逐句对轴</strong><button type="button" id="emSyncClose" class="em-sync-close" aria-label="关闭对轴">×</button></div>
+  <p class="em-tip">播放歌曲，听到当前这句的第一个字时点「标记此句」。英文和中文共用一个时间戳；只有连续相同的歌词会逐句换色。标记后请等到下一句真正唱起再点击。颜色仅用于对轴，保存后歌词仍统一高亮。可以暂停、倒回重听，完成后一次保存。</p>
+  <div class="em-sync-count" id="emSyncCount">第 1 / 1 句</div>
+  <div id="emSyncRepeat" hidden></div>
+  <div class="em-sync-lyric"><strong id="emSyncOriginal"></strong><div id="emSyncTranslation"></div></div>
+  <div class="em-sync-clock" id="emSyncClock">00:00.00</div>
+  <div class="em-sync-actions"><button type="button" id="emSyncPlay">播放歌曲</button><button type="button" id="emSyncBack">退回上一句</button><button type="button" id="emSyncMark" class="em-primary">标记此句</button></div>
+  <div class="em-sync-progress" id="emSyncProgress">标记完成后点击保存</div>
+  <div class="em-sync-foot"><button type="button" id="emSyncCancel">取消</button><button type="button" id="emSyncSave">完成并保存时间戳</button></div>
+</section>
+<div id="emEditor" class="em-editor" hidden><strong>导入 / 编辑歌词</strong><p class="em-tip">可粘贴双语 LRC（相同时间戳两行），或逐行英文＋中文。无时间戳的歌词需要手动对轴才能随音乐高亮。</p><textarea id="emLyricText" placeholder="[00:12.00]English line&#10;[00:12.00]中文翻译"></textarea><div><button id="emLyricFileBtn">选择 LRC / TXT</button><button id="emLyricSave">保存歌词</button><button id="emLyricCancel">取消</button></div></div>
+<input id="emAudioInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac" hidden multiple><input id="emArtInput" type="file" accept="image/*" hidden><input id="emLyricFile" type="file" accept=".lrc,.txt,text/plain" hidden><audio id="emAudio" preload="metadata"></audio></div><script id="echo-music-clean-js">
+(()=>{'use strict';
+const $=id=>document.getElementById(id),audio=$('emAudio');
+const I={house:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m6 15 6-6 6 6"/>',close:'<path d="M18 6 6 18M6 6l12 12"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/>',broken:'<path d="M12 21 3.1 12.4a5.5 5.5 0 0 1 7.8-7.8L12 5.7l1-1.1a5.5 5.5 0 0 1 7.8 7.8L12 21Z"/><path d="m13 6-3 5 4 2-2 4"/>',prev:'<path d="M5 5v14M19 5 8 12l11 7V5Z"/>',next:'<path d="M19 5v14M5 5l11 7-11 7V5Z"/>',play:'<path d="m8 5 11 7-11 7V5Z"/>',pause:'<rect x="6" y="5" width="4" height="14" rx="1.3"/><rect x="14" y="5" width="4" height="14" rx="1.3"/>',repeat:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',repeat1:'<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/><path d="M12 9v6m-2-4 2-2"/>',shuffle:'<path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 4-3 5-6m2-4c2-2 3-2 5-2h3m-4-4 4 4-4 4"/>',plus:'<path d="M12 4v16M4 12h16"/>',back:'<path d="m15 18-6-6 6-6"/>',music:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 3"/>',headphones:'<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>'};
+function ico(name,fill=false){return `<svg viewBox="0 0 24 24" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`}
+const set=(id,name,fill=false)=>$(id).innerHTML=ico(name,fill);set('emRoomBtn','house');set('emMore','more');set('emFold','up');set('emClose','close');set('emPrev','prev');set('emNext','next');set('emRoomBack','back');set('emRoomAdd','plus');
+const highlightKey='echo.music.lyric.highlight.v1';
+const highlightOptions=[
+  {id:'default',label:'原版',main:null,translation:null,swatch:'#8ebce3'},
+  {id:'pink',label:'樱粉',main:'#f49bc6',translation:'#f49bc6',swatch:'#f49bc6'},
+  {id:'blue',label:'湖蓝',main:'#86cfff',translation:'#86cfff',swatch:'#86cfff'},
+  {id:'mint',label:'薄荷',main:'#89dcca',translation:'#89dcca',swatch:'#89dcca'},
+  {id:'lavender',label:'薰衣草',main:'#c4b1fa',translation:'#c4b1fa',swatch:'#c4b1fa'},
+  {id:'peach',label:'蜜桃',main:'#ffb89b',translation:'#ffb89b',swatch:'#ffb89b'},
+  {id:'gold',label:'暖金',main:'#f0d18b',translation:'#f0d18b',swatch:'#f0d18b'},
+  {id:'white',label:'纯白',main:'#f5f5f5',translation:'#f5f5f5',swatch:'#f5f5f5'}
+];
+let lyricHighlight='default';
+try{const saved=localStorage.getItem(highlightKey);if(highlightOptions.some(o=>o.id===saved))lyricHighlight=saved}catch(e){}
+// Per-song overrides: kept separate from lyrics, timestamps and audio blobs.
+const songHighlightKey='echo.music.lyric.song.colors.v1';
+let songHighlights={};
+try{const obj=JSON.parse(localStorage.getItem(songHighlightKey)||'{}');if(obj&&typeof obj==='object'&&!Array.isArray(obj))songHighlights=obj}catch(e){}
+function savedSongHighlight(song){
+ const choice=song&&songHighlights[song.id];
+ return highlightOptions.some(o=>o.id===choice)?choice:(localStorage.getItem(highlightKey)||'default');
+}
+function setCurrentSongHighlight(){
+ lyricHighlight=highlightOptions.some(o=>o.id===savedSongHighlight(current))?savedSongHighlight(current):'default';
+ updateHighlight();
+}
+
+function updateHighlight(){
+  const root=$('echoMusic'),selected=highlightOptions.find(o=>o.id===lyricHighlight)||highlightOptions[0];
+  if(selected.main)root.style.setProperty('--em-lyric-main',selected.main);else root.style.removeProperty('--em-lyric-main');
+  if(selected.translation)root.style.setProperty('--em-lyric-translation',selected.translation);else root.style.removeProperty('--em-lyric-translation');
+  const grid=$('emColorGrid');
+  grid.innerHTML=highlightOptions.map(o=>`<button type="button" class="em-color-choice" data-highlight="${o.id}" aria-pressed="${o.id===lyricHighlight}"><span class="em-color-dot" style="--swatch:${o.swatch}"></span><span>${o.label}</span></button>`).join('');
+  grid.querySelectorAll('[data-highlight]').forEach(btn=>btn.onclick=()=>{lyricHighlight=btn.dataset.highlight;updateHighlight();$('emHighlightStatus').textContent='已预览：'+(highlightOptions.find(o=>o.id===lyricHighlight)?.label||'')+'。点击下方按钮同步整首歌。'});
+}
+updateHighlight();
+$('emApplySongHighlight').onclick=()=>{
+ if(!current){$('emHighlightStatus').textContent='请先导入并选择一首歌曲。';return;}
+ songHighlights[current.id]=lyricHighlight;
+ try{localStorage.setItem(songHighlightKey,JSON.stringify(songHighlights));$('emHighlightStatus').textContent='已同步到整首歌：'+(highlightOptions.find(o=>o.id===lyricHighlight)?.label||'')+' · 自动保存成功';}
+ catch(e){$('emHighlightStatus').textContent='保存失败：浏览器存储不可用，请检查存储权限。';}
+};
+$('emHighlightClose').onclick=()=>{$('emHighlightPanel').hidden=true;setCurrentSongHighlight();};
+const key='echo.music.rebuild.v1';let tracks=[],current=null,mode=0,category='all',expanded=false,raw='',lines=[],lastLine=-1,aiVerdict='none',objectURL=null,coverURL=null,db=null,session=[];
+const aiId=()=>{const title=document.querySelector('.topbar')?.textContent||'';return title.trim().slice(0,70)||'current-model'};
+const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=t=>{t=Number.isFinite(t)?Math.floor(t):0;return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+let toastTimer=null,toastHideTimer=null;
+function toast(t){const el=$('emToast');clearTimeout(toastTimer);clearTimeout(toastHideTimer);el.textContent=t;el.hidden=false;requestAnimationFrame(()=>el.classList.add('show'));toastTimer=setTimeout(()=>{el.classList.remove('show');toastHideTimer=setTimeout(()=>{el.hidden=true},220)},1600)}
+function safe(txt){return String(txt??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openDB(){return new Promise(resolve=>{try{let req=indexedDB.open(key,1);req.onupgradeneeded=()=>{let d=req.result;d.createObjectStore('songs',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
+function putSong(song){if(!db)return Promise.resolve();return new Promise(resolve=>{try{let tx=db.transaction('songs','readwrite');tx.objectStore('songs').put(song);tx.oncomplete=resolve;tx.onerror=resolve}catch(e){resolve()}})}
+function allSongs(){if(!db)return Promise.resolve([]);return new Promise(resolve=>{try{let req=db.transaction('songs').objectStore('songs').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>resolve([])}catch(e){resolve([])}})}
+function delSong(song){if(!db)return Promise.resolve();return new Promise(resolve=>{let tx=db.transaction('songs','readwrite');tx.objectStore('songs').delete(song.id);tx.oncomplete=resolve;tx.onerror=resolve})}
+function parseLyrics(src){const chunks=[];for(let line of src.split(/\r?\n/)){line=line.trim();if(!line)continue;let m=line.match(/^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\](.*)$/);if(m){chunks.push({time:Number(m[1])*60+Number(m[2])+Number('0.'+(m[3]||'0')),txt:m[4].trim()})}else if(!/^\[[a-z]+:/i.test(line))chunks.push({time:null,txt:line})}const grouped=[];for(const item of chunks){if(item.time!==null){let g=grouped.find(x=>x.time!==null&&Math.abs(x.time-item.time)<.04);if(!g){g={time:item.time,a:item.txt,b:''};grouped.push(g)}else if(!g.b)g.b=item.txt;else grouped.push({time:item.time,a:item.txt,b:''});}else{let prev=grouped[grouped.length-1];if(prev&&prev.time===null&&!prev.b)prev.b=item.txt;else grouped.push({time:null,a:item.txt,b:''})}}return grouped.sort((a,b)=>(a.time??1e8)-(b.time??1e8))}
+function paintLines(){const box=$('emLyrics');box.replaceChildren();if(!lines.length){box.innerHTML='<div class="em-line">尚未导入歌词</div>';return}lines.forEach((l,i)=>{const div=document.createElement('div');div.className='em-line';div.tabIndex=0;div.innerHTML=`${safe(l.a)}${l.b?`<div class="em-translation">${safe(l.b)}</div>`:''}`;div.onclick=()=>{if(l.time!=null&&audio.duration)audio.currentTime=l.time};box.append(div)});lastLine=-2;updateLyric()}
+function updateLyric(){if(!lines.length)return;let ix=-1;for(let i=0;i<lines.length;i++)if(lines[i].time!=null&&lines[i].time<=audio.currentTime+.07)ix=i;if(ix===lastLine)return;lastLine=ix;[...$('emLyrics').children].forEach((el,i)=>el.classList.toggle('is-current',i===ix));if(ix>=0){let el=$('emLyrics').children[ix];let box=$('emLyrics');box.scrollTo({top:el.offsetTop-box.offsetTop-box.clientHeight/2+el.clientHeight/2,behavior:'smooth'})}}
+function updateBtns(){set('emPlay',audio.paused?'play':'pause');set('emMode',['repeat','repeat1','shuffle'][mode]);$('emMode').title=['顺序播放','单曲循环','随机播放'][mode];$('emMode').setAttribute('aria-label',$('emMode').title);set('emUserHeart','heart',!!current?.liked);set('emAiHeart',aiVerdict==='dislike'?'broken':'heart',aiVerdict==='like');$('emUserHeart').setAttribute('aria-label','我的喜欢');$('emAiHeart').setAttribute('aria-label',aiVerdict==='dislike'?'小机不喜欢':'小机喜欢');$('emState').textContent=audio.paused?'已暂停':'播放中';if(typeof emSyncMini==='function')emSyncMini();$('emTime').textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);$('emSeek').value=audio.duration?Math.round(audio.currentTime/audio.duration*1000):0;set('emFold',expanded?'down':'up');$('emLyrics').hidden=!expanded;}
+async function saveCurrent(){if(current)await putSong(current)}
+function loadSong(song,autoplay=false){if(!song)return;audio.pause();if(objectURL)URL.revokeObjectURL(objectURL);if(coverURL)URL.revokeObjectURL(coverURL);current=song;setCurrentSongHighlight();lines=parseLyrics(song.lyrics||'');raw=song.lyrics||'';objectURL=song.blob?URL.createObjectURL(song.blob):null;audio.src=objectURL||'';if(song.cover){coverURL=URL.createObjectURL(song.cover);$('emCover').src=coverURL}else{$('emCover').removeAttribute('src')};$('emTitle').textContent=song.name;$('echoMusic').hidden=false;paintLines();aiVerdict=song.reactions?.[aiId()]||'none';song.lastPlayed=Date.now();saveCurrent();session.push({id:song.id,at:Date.now(),model:aiId()});session=session.slice(-80);updateBtns();if(autoplay)audio.play().catch(()=>toast('点击播放按钮开始'))}
+async function addAudio(files){for(let f of files){if(!f.type.startsWith('audio/')&&!/\.(mp3|m4a|wav|ogg|flac)$/i.test(f.name))continue;let song={id:id(),name:f.name.replace(/\.[^.]+$/,''),blob:f,cover:null,lyrics:'',liked:false,reactions:{},lastPlayed:0};tracks.push(song);await putSong(song);if(!current)loadSong(song)}if(files.length)toast('音乐已导入');renderRoom()}
+function renderRoom(){const cats=[['all','music','全部音乐','已导入的本地歌曲'],['mine','heart','我的喜欢','自己的音乐收藏'],['ai','heart','小机的喜欢','属于小机的私人歌单'],['history','clock','一起听过','共同播放历史']];$('emCategories').innerHTML=cats.map(([k,icon,title,sub])=>`<button class="em-category ${category===k?'active':''}" data-category="${k}"><span class="em-cat-icon" style="${k==='mine'?'color:#ed579c':k==='ai'?'color:#8ebce3':''}">${ico(icon)}</span><span class="em-label"><strong>${title}</strong><div class="em-muted">${sub}</div></span>${ico('down')}</button>`).join('');document.querySelectorAll('#emCategories [data-category]').forEach(b=>b.onclick=()=>{category=b.dataset.category;renderRoom()});$('emResultsTitle').textContent=cats.find(c=>c[0]===category)[2];let ts=tracks;if(category==='mine')ts=ts.filter(t=>t.liked);if(category==='ai')ts=ts.filter(t=>t.reactions?.[aiId()]==='like');if(category==='history')ts=ts.filter(t=>t.lastPlayed).sort((a,b)=>b.lastPlayed-a.lastPlayed);$('emResults').innerHTML=ts.length?ts.map(t=>`<div class="em-track"><span class="em-track-text"><strong>${safe(t.name)}</strong>${((category==='all'||category==='history')&&(t.liked||t.reactions?.[aiId()]==='like'))?`<span class="em-muted em-track-reactions">${[t.liked?`<span class="em-track-reaction"><svg class="em-track-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>我的喜欢</span>`:'',t.reactions?.[aiId()]==='like'?`<span class="em-track-reaction em-track-ai"><svg class="em-track-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>小机喜欢</span>`:''].filter(Boolean).join('<span class="em-track-separator">·</span>')}</span>`:''}</span><button data-song="${t.id}">播放</button><button data-delete="${t.id}" aria-label="删除歌曲">×</button></div>`).join(''):'<p class="em-muted" style="padding:24px 0;text-align:center">这里还没有歌曲</p>';document.querySelectorAll('#emResults [data-song]').forEach(b=>b.onclick=()=>{loadSong(tracks.find(t=>t.id===b.dataset.song),true);$('emRoom').hidden=true});document.querySelectorAll('#emResults [data-delete]').forEach(b=>b.onclick=async()=>{let t=tracks.find(t=>t.id===b.dataset.delete);if(!t||!confirm('删除这首歌及其歌词、封面吗？'))return;await delSong(t);tracks=tracks.filter(x=>x!==t);if(current?.id===t.id){current=null;audio.pause();audio.removeAttribute('src');$('emTitle').textContent='尚未导入音乐';lines=[];paintLines();updateBtns()}renderRoom()})}
+function openRoom(){renderRoom();$('emRoom').hidden=false;$('emPop').hidden=true}
+// Guided alignment: no unmarked lyric is given a fake 00:00 timestamp.
+let syncDraft=null,syncCursor=0,syncWasPlaying=false;
+const syncFmt=t=>{const n=Number.isFinite(t)?Math.max(0,t):0;return fmt(n)+'.'+String(Math.floor((n%1)*100)).padStart(2,'0')};
+// Only adjacent identical lines are grouped. A repeated line later in the song
+// starts a NEW run (or stays ordinary if it appears by itself).
+const repeatKey=s=>String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g,"'").replace(/[\s\p{P}\p{S}]+/gu,'');
+function repeatMeta(draft,index){
+  if(!draft||index<0||index>=draft.length)return null;
+  const key=repeatKey(draft[index].a);
+  if(!key)return null;
+  let start=index,end=index;
+  while(start>0&&repeatKey(draft[start-1].a)===key)start--;
+  while(end+1<draft.length&&repeatKey(draft[end+1].a)===key)end++;
+  if(end===start)return null; // An isolated recurrence elsewhere is ordinary.
+  const colors=[
+    {dark:'#E6ABF6',light:'#793799'}, // violet
+    {dark:'#FFD18E',light:'#89500B'}, // amber
+    {dark:'#88E6C5',light:'#086A50'}, // mint
+    {dark:'#93C8FF',light:'#155B9A'}, // blue
+    {dark:'#FFA9BF',light:'#983D5F'}, // pink
+    {dark:'#F3E58B',light:'#766A12'}, // lemon
+    {dark:'#A8B5FF',light:'#414B9B'}, // periwinkle
+    {dark:'#FFA998',light:'#974333'}  // coral
+  ];
+  return {ordinal:index-start,color:colors[(index-start)%colors.length]};
+}
+function syncShow(){
+  if(!syncDraft)return;
+  const n=syncDraft.length,done=syncCursor>=n;
+  const item=syncDraft[Math.min(syncCursor,n-1)];
+  $('emSyncCount').textContent=done?'全部 '+n+' 句已标记':`第 ${syncCursor+1} / ${n} 句`;
+  $('emSyncOriginal').textContent=done?'全部歌词已完成':item.a;
+  $('emSyncTranslation').textContent=done?'可以保存时间戳了':item.b||'';
+  const box=$('emSyncOriginal').parentElement;
+  const meta=done?null:repeatMeta(syncDraft,syncCursor);
+  // No repeat counter: the current line simply takes a distinct color.
+  $('emSyncRepeat').hidden=true;
+  box.classList.toggle('has-repeat',!!meta);
+  if(meta){
+    const light=document.documentElement.classList.contains('light')||document.body.classList.contains('light')||document.documentElement.dataset.theme==='light'||(matchMedia('(prefers-color-scheme:light)').matches && document.documentElement.dataset.theme!=='dark');
+    box.style.setProperty('--em-repeat',light?meta.color.light:meta.color.dark);
+  }else{
+    box.style.removeProperty('--em-repeat');
+  }
+  $('emSyncMark').disabled=done;
+  $('emSyncBack').disabled=syncCursor===0;
+  $('emSyncProgress').textContent=`已标记 ${syncDraft.filter(x=>x.time!==null).length} / ${n} 句 · 允许退回修改`;
+  syncTick();
+}
+function syncTick(){if(!$('emSync').hidden)$('emSyncClock').textContent=syncFmt(audio.currentTime)}
+function syncOpen(){if(!current){toast('请先导入歌曲');return}if(!lines.length){toast('请先导入歌词');return}syncDraft=lines.map(l=>({...l}));syncCursor=Math.max(0,syncDraft.findIndex(l=>l.time===null));if(syncDraft.every(l=>l.time!==null))syncCursor=0;syncWasPlaying=!audio.paused;audio.pause();$('emPop').hidden=true;$('emSync').hidden=false;syncShow()}
+function syncClose(){if(!syncDraft)return;syncDraft=null;$('emSync').hidden=true;audio.pause()}
+$('emSyncClose').onclick=syncClose;$('emSyncCancel').onclick=syncClose;
+$('emSyncPlay').onclick=()=>{if(audio.paused)audio.play().catch(()=>toast('音频无法播放'));else audio.pause();$('emSyncPlay').textContent=audio.paused?'播放歌曲':'暂停歌曲'};
+$('emSyncBack').onclick=()=>{if(!syncDraft||syncCursor<=0)return;syncCursor--;syncDraft[syncCursor].time=null;syncShow()};
+$('emSyncMark').onclick=()=>{if(!syncDraft||syncCursor>=syncDraft.length)return;syncDraft[syncCursor].time=Math.max(0,audio.currentTime);syncCursor++;syncShow();if(syncCursor===syncDraft.length)audio.pause()};
+$('emSyncSave').onclick=async()=>{if(!syncDraft)return;if(syncDraft.some(l=>l.time===null)){toast('还有歌词没有标记时间');return}const ordered=syncDraft.every((l,i)=>i===0||l.time>=syncDraft[i-1].time);if(!ordered){toast('时间早于上一句，请退回修正');return}const stamp=t=>`[${String(Math.floor(t/60)).padStart(2,'0')}:${String(Math.floor(t%60)).padStart(2,'0')}.${String(Math.round((t%1)*100)).padStart(2,'0')}]`;raw=syncDraft.map(l=>stamp(l.time)+l.a+(l.b?'\n'+stamp(l.time)+l.b:'')).join('\n');current.lyrics=raw;lines=parseLyrics(raw);await saveCurrent();paintLines();syncDraft=null;$('emSync').hidden=true;toast('时间戳已保存 · 双语同步就绪')};
+function importAction(a){$('emPop').hidden=true;if(a==='audio')$('emAudioInput').click();if(a==='art')$('emArtInput').click();if(a==='lyrics'){$('emLyricText').value=raw;$('emEditor').hidden=false}if(a==='sync')syncOpen();if(a==='highlight'){$('emHighlightPanel').hidden=false;setCurrentSongHighlight();$('emHighlightStatus').textContent=current?'选好颜色后，点击按钮同步整首歌。':'请先选择一首歌曲。';$('emApplySongHighlight').disabled=!current;}if(a==='room')openRoom()}
+// v0.6.6 floating mini-player; touch gestures start only on the title/cover, never buttons.
+let emMini=false;
+const musicRoot=$('echoMusic');
+const miniCover=$('emMiniCover'),miniTitle=$('emMiniTitle'),miniStatus=$('emMiniStatus');
+function emSyncMini(){
+ if($('emCover').hasAttribute('src'))miniCover.src=$('emCover').src;else miniCover.removeAttribute('src');
+ miniTitle.textContent=$('emTitle').textContent;
+ miniStatus.textContent=audio.paused?'已暂停':'播放中';
+ set('emMiniPlay',audio.paused?'play':'pause');
+ set('emMiniExpand','up');
+}
+function emPosition(x,y){
+ const width=musicRoot.offsetWidth,height=musicRoot.offsetHeight;
+ const left=Math.max(8,Math.min(x,Math.max(8,window.innerWidth-width-8)));
+ const top=Math.max(8,Math.min(y,Math.max(8,window.innerHeight-height-8)));
+ musicRoot.classList.add('em-floating');
+ musicRoot.style.left=left+'px';musicRoot.style.top=top+'px';
+ musicRoot.style.right='auto';musicRoot.style.bottom='auto';
+}
+function emSetMini(next){
+ const old=musicRoot.getBoundingClientRect();
+ emMini=!!next;musicRoot.classList.toggle('em-mini',emMini);
+ musicRoot.classList.add('em-floating');
+ emSyncMini();
+ // Place the miniature window on the lower right; expand from its current position.
+ if(emMini){
+  const x=Math.max(8,window.innerWidth-musicRoot.offsetWidth-14);
+  const y=Math.min(old.top,window.innerHeight-musicRoot.offsetHeight-115);
+  emPosition(x,Math.max(8,y));
+ }else if(musicRoot.classList.contains('em-floating')){
+  emPosition(old.left,old.top);
+ }
+}
+function emAttachDrag(node){
+ let active=null;
+ node.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!$('emRoom').hidden||!$('emSync').hidden||!$('emEditor').hidden||!$('emHighlightPanel').hidden)return;
+  const r=musicRoot.getBoundingClientRect();
+  active={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};
+  try{node.setPointerCapture(e.pointerId)}catch(_e){}
+ });
+ node.addEventListener('pointermove',e=>{
+  if(!active||active.id!==e.pointerId)return;
+  if(Math.abs(e.clientX-active.x)+Math.abs(e.clientY-active.y)<3&&!musicRoot.classList.contains('em-floating'))return;
+  emPosition(active.left+e.clientX-active.x,active.top+e.clientY-active.y);
+  e.preventDefault();
+ });
+ const stop=e=>{if(active&&active.id===e.pointerId)active=null};
+ node.addEventListener('pointerup',stop);node.addEventListener('pointercancel',stop);
+}
+[$('emCover'),$('emTitle'),$('emMiniCover'),$('emMiniDrag')].forEach(emAttachDrag);
+$('emMinimize').onclick=()=>{ $('emPop').hidden=true; emSetMini(true); };
+$('emMiniExpand').onclick=()=>emSetMini(false);
+$('emMiniPlay').onclick=()=>{if(!current)return;if(audio.paused)audio.play().catch(()=>toast('播放失败'));else audio.pause();};
+window.addEventListener('resize',()=>{if(musicRoot.classList.contains('em-floating')&&!musicRoot.hidden){const r=musicRoot.getBoundingClientRect();emPosition(r.left,r.top)}});
+$('echoListenEntry').onclick=()=>{$('addMenu').hidden=true;$('echoMusic').hidden=false;expanded=true;updateBtns();if(!current)openRoom()};$('emRoomBtn').onclick=openRoom;$('emRoomBack').onclick=()=>{$('emRoom').hidden=true};$('emRoomAdd').onclick=()=>$('emAudioInput').click();$('emMore').onclick=()=>$('emPop').hidden=!$('emPop').hidden;$('emFold').onclick=()=>{expanded=!expanded;updateBtns()};$('emClose').onclick=()=>{$('echoMusic').hidden=true;audio.pause()};$('emPop').querySelectorAll('[data-em-action]').forEach(b=>b.onclick=()=>importAction(b.dataset.emAction));$('emPlay').onclick=()=>{if(!current){$('emAudioInput').click();return}if(audio.paused)audio.play().catch(()=>toast('播放失败，请检查音频文件'));else audio.pause()};$('emPrev').onclick=()=>changeSong(-1);$('emNext').onclick=()=>changeSong(1);$('emMode').onclick=()=>{mode=(mode+1)%3;updateBtns();toast(['顺序播放','单曲循环','随机播放'][mode])};$('emUserHeart').onclick=()=>{if(!current)return;current.liked=!current.liked;saveCurrent();updateBtns();renderRoom()};$('emAiHeart').onclick=()=>toast('蓝色爱心由小机聊天评价触发');$('emAudioInput').onchange=async e=>{await addAudio([...e.target.files]);e.target.value=''};$('emArtInput').onchange=async e=>{let file=e.target.files[0];if(file&&current){current.cover=file;saveCurrent();loadSong(current)}e.target.value=''};$('emLyricFileBtn').onclick=()=>$('emLyricFile').click();$('emLyricFile').onchange=async e=>{let f=e.target.files[0];if(f)$('emLyricText').value=await f.text();e.target.value=''};$('emLyricCancel').onclick=()=>$('emEditor').hidden=true;$('emLyricSave').onclick=()=>{if(!current){toast('请先导入歌曲');return}raw=$('emLyricText').value;current.lyrics=raw;lines=parseLyrics(raw);saveCurrent();paintLines();$('emEditor').hidden=true;toast(lines.some(l=>l.time!==null)?'歌词已保存并同步':'歌词已保存，请通过更多菜单逐句对轴')};$('emSeek').oninput=e=>{if(audio.duration)audio.currentTime=audio.duration*e.target.value/1000};audio.ontimeupdate=()=>{updateBtns();updateLyric();syncTick()};audio.onplay=()=>{updateBtns();if(!$('emSync').hidden)$('emSyncPlay').textContent='暂停歌曲'};audio.onpause=()=>{updateBtns();if(!$('emSync').hidden)$('emSyncPlay').textContent='播放歌曲'};audio.onloadedmetadata=updateBtns;audio.onended=()=>{if(mode===1){audio.currentTime=0;audio.play()}else changeSong(1)};
+function changeSong(delta){if(!tracks.length)return;let idx=tracks.findIndex(x=>x.id===current?.id);if(mode===2&&tracks.length>1){let n=idx;while(n===idx)n=Math.floor(Math.random()*tracks.length);idx=n}else idx=(idx+delta+tracks.length)%tracks.length;loadSong(tracks[idx],true)}
+// Context is generated only when the model is called; no per-second API requests.
+window.__echoMusicContext=()=>{if($('echoMusic').hidden||!current)return '';let now=lines[lastLine];const excerpt=lines.filter(l=>l.time!==null&&Math.abs(l.time-audio.currentTime)<25).slice(0,7);const lyricText=excerpt.length?excerpt.map(l=>l.a+(l.b?' / '+l.b:'')).join('\n'):now?now.a+(now.b?' / '+now.b:''):'(未同步歌词)';return `[共同听歌状态：本地网页提供的上下文]\n歌曲：${current.name}\n播放状态：${audio.paused?'暂停':'播放中'}；进度 ${fmt(audio.currentTime)} / ${fmt(audio.duration)}\n当前歌词：${now?now.a+(now.b?' / '+now.b:''):'尚无同步歌词'}\n附近歌词：\n${lyricText}\n小机当前保存的评价：${aiVerdict}。如果你想评价歌曲，请在回复开头放一个标记：[MUSIC_LIKE] / [MUSIC_DISLIKE] / [MUSIC_NEUTRAL]（三选一，可不放）；仅在确实想评价时才使用。`};
+// Response markers are captured only from assistant messages, and removed from visible text by a DOM-scoped text observer.
+let lastSeen='';const obs=new MutationObserver(()=>{if(!current)return;const root=$('messages');if(!root)return;const nodes=[...root.querySelectorAll('.assistant,.bot,.message.assistant,.message.bot')];for(let el of nodes){for(let text of [...el.querySelectorAll('*')].filter(x=>x.children.length===0)){let m=text.textContent?.match(/\[MUSIC_(LIKE|DISLIKE|NEUTRAL)\]/);if(m){aiVerdict=m[1]==='LIKE'?'like':m[1]==='DISLIKE'?'dislike':'none';current.reactions??={};current.reactions[aiId()]=aiVerdict;saveCurrent();updateBtns();text.textContent=text.textContent.replace(/\[MUSIC_(LIKE|DISLIKE|NEUTRAL)\]/g,'');}}}});obs.observe($('messages'),{subtree:true,childList:true,characterData:true});
+// Music UI language adapter: leaves user lyrics, track names and custom content untouched.
+const emTextState=new WeakMap(),emAttrState=new WeakMap();
+const emSkip='#emLyrics,#emSyncOriginal,#emSyncTranslation,#emTitle,#emMiniTitle,#emLyricText,.em-highlight-sample,.em-track-text strong';
+function emLanguage(){try{return localStorage.getItem('oldecho.k4.preview.language.v1')==='en'?'en':'zh'}catch(e){return 'zh'}}
+function emTranslate(t){return window.__echoMusicTranslation?.(t)??t}
+function emLocalize(){
+ const root=$('echoMusic');if(!root)return;
+ const en=emLanguage()==='en';
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+ while(node=walker.nextNode()){
+  const parent=node.parentElement;
+  if(!parent||parent.closest(emSkip))continue;
+  const current=node.nodeValue;
+  let info=emTextState.get(node);
+  if(!info||current!==info.zh&&current!==info.en){info={zh:current,en:emTranslate(current)};emTextState.set(node,info)}
+  const next=en?info.en:info.zh;if(current!==next)node.nodeValue=next;
+ }
+ for(const el of [root,...root.querySelectorAll('*')]){
+  if(el.closest(emSkip))continue;
+  let data=emAttrState.get(el);if(!data){data={};emAttrState.set(el,data)}
+  for(const name of ['title','aria-label','placeholder']){
+   if(!el.hasAttribute(name))continue;
+   const current=el.getAttribute(name);let info=data[name];
+   if(!info||current!==info.zh&&current!==info.en)info=data[name]={zh:current,en:emTranslate(current)};
+   const next=en?info.en:info.zh;if(current!==next)el.setAttribute(name,next);
+  }
+ }
+}
+let emLangQueued=false;
+const emLanguageObserver=new MutationObserver(()=>{
+ if(emLangQueued)return;emLangQueued=true;
+ queueMicrotask(()=>{emLangQueued=false;emLocalize()});
+});
+emLanguageObserver.observe($('echoMusic'),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
+window.__echoMusicRefresh=emLocalize;
+emLocalize();
+(async()=>{db=await openDB();tracks=await allSongs();if(!db)toast('浏览器不支持音乐库持久化，请使用 localhost 测试');paintLines();updateBtns()})();
+})();</script></body>
 </html>
